@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9017771a456a149498b62cf13086e9d4, type: 3}
+  m_Name: Catalogo de sonidos
+  m_EditorClassIdentifier: Assembly-CSharp::AudioCatalog
+  sounds:
+  - id: player_jump
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: c52617d82fc75584a85b436dc60dbcb0, type: 3}
+      volume: 0.32
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: player_double_jump
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 7caeaa7e15b5a3648b73129da07f5408, type: 3}
+      volume: 0.35
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: player_land
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 064a86535cfb7c14999bb7d2d6c361f6, type: 3}
+      volume: 0.4
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: player_dash
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 433d20cbe868fa748bab1eff7b4aa7ae, type: 3}
+      volume: 0.43
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: player_roll
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: e9e91977c6f77dc4486a183b7ddef228, type: 3}
+      volume: 0.4
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: player_attack
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 368e71e9bb88feb489c2eb4b54fd525e, type: 3}
+      - {fileID: 8300000, guid: 7737f43426c018746be71a069c3da063, type: 3}
+      volume: 0.5
+      pitch: 1
+      randomRangePitch: 0.06
+  - id: player_hurt
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: fffecf8a3af8f814f954e9028c661865, type: 3}
+      - {fileID: 8300000, guid: c810816941f28834893e70555157d8fd, type: 3}
+      volume: 0.55
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: step_grass
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: a15312474b65ab34ca5ea10bc2efd9ed, type: 3}
+      - {fileID: 8300000, guid: 21f2ad355a5c88149b493ed4e4dfd559, type: 3}
+      - {fileID: 8300000, guid: dddbd95845244224592b1b4cf6a51a95, type: 3}
+      volume: 0.3
+      pitch: 1
+      randomRangePitch: 0.07
+  - id: step_dirt
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 5da908049984923448c15861f71a0898, type: 3}
+      - {fileID: 8300000, guid: f60f63c68cb313843a706b40bfd55cba, type: 3}
+      - {fileID: 8300000, guid: d70ddf2aeac95044b8d08e002b08157b, type: 3}
+      volume: 0.24
+      pitch: 1
+      randomRangePitch: 0.07
+  - id: step_wood
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: b16821c3448b0c14193ff26f9fda57aa, type: 3}
+      - {fileID: 8300000, guid: e0261663dcf2e9a4b991ca3c9adf6db7, type: 3}
+      - {fileID: 8300000, guid: c6402b4ad5c0edf4e99561a83f4631a8, type: 3}
+      volume: 0.24
+      pitch: 1
+      randomRangePitch: 0.07
+  - id: step_stone
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 518788cc6344f4449b56a14366eae480, type: 3}
+      - {fileID: 8300000, guid: e8ccedb013a6e9845b480644d14ded66, type: 3}
+      - {fileID: 8300000, guid: b0dd083a4b40aeb4cbf0c1a399787361, type: 3}
+      volume: 0.24
+      pitch: 1
+      randomRangePitch: 0.07
+  - id: enemy_attack
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: df1983abcc05a8643a8377639faae2b7, type: 3}
+      - {fileID: 8300000, guid: 7944f8af0dc80b54caf417fdd9e6ff1a, type: 3}
+      volume: 0.52
+      pitch: 1
+      randomRangePitch: 0.05
+  - id: enemy_hurt
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 330e24d9198f1e545a357c6f4a094945, type: 3}
+      - {fileID: 8300000, guid: 76a6eb15a4fd6754587dc88b6799ecac, type: 3}
+      volume: 0.55
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: enemy_die
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 058e9404f86b03d44980d75851aa6f84, type: 3}
+      volume: 0.55
+      pitch: 1
+      randomRangePitch: 0
+  - id: enemy_breath
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 7700c061f82d3b24cb6fb8d9dc27060e, type: 3}
+      volume: 0.26
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: pickup
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: ab6fb7398f22f754f8f29aaf31130416, type: 3}
+      - {fileID: 8300000, guid: 0e54baf972e93f148b3a70cffc4dee8e, type: 3}
+      volume: 0.45
+      pitch: 1
+      randomRangePitch: 0.04
+  - id: chest_lock
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 11862c3ccbe453f4dbf3d8f41ef4db98, type: 3}
+      volume: 0.38
+      pitch: 1
+      randomRangePitch: 0
+  - id: chest_wood
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 3d4849ed41f4d2e409d1e593eb2870ce, type: 3}
+      volume: 0.38
+      pitch: 1
+      randomRangePitch: 0
+  - id: impact_splat
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 5d94063f45167b04ab62585e436da58c, type: 3}
+      - {fileID: 8300000, guid: b5803c17557c59c40bf3a6d69cb46cb3, type: 3}
+      - {fileID: 8300000, guid: 1876767bf7cbf284394dc3817af9593c, type: 3}
+      volume: 0.45
+      pitch: 1
+      randomRangePitch: 0.05
+  - id: music_theme
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 70a00918c8a416846a4de9b5bd950d0d, type: 3}
+      volume: 0.22
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_start
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 80ccebddf8abf3e45b3c5651535c2d8c, type: 3}
+      volume: 0.32
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_forest
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 11a8f2a40c7c8654ca789efad50437ef, type: 3}
+      volume: 0.38
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_graveyard
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 26419ced7b1f1bc448b426a26cd57b4e, type: 3}
+      volume: 0.32
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_market
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: f0b9cf786e9d0464d854cce7787cb77a, type: 3}
+      volume: 0.4
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_plantation
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 71892e1c5e8aea04180c7747f8e9b969, type: 3}
+      volume: 0.31
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_well
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 599b7ff4a374bfd459743233b51c3ff5, type: 3}
+      volume: 0.35
+      pitch: 1
+      randomRangePitch: 0
+  - id: ambience_cave
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 3e69ac965a5e50a45b832c940f1e5d9f, type: 3}
+      volume: 0.35
+      pitch: 1
+      randomRangePitch: 0
+  - id: torch
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 8bd9d0ebfc186354f978d1538939999b, type: 3}
+      volume: 0.47
+      pitch: 1
+      randomRangePitch: 0
+  - id: well_drips
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: ac60474eeb1cdc442b92ac0900f11a48, type: 3}
+      volume: 0.42
+      pitch: 1
+      randomRangePitch: 0
+  - id: crickets
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: f34601b0e3614a045923db6a321a8582, type: 3}
+      volume: 0.4
+      pitch: 1
+      randomRangePitch: 0
+  - id: foliage
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: 52ca32ff5d404474e89f0194ec421d1c, type: 3}
+      - {fileID: 8300000, guid: e25eb0d8bddf6764ba2f31a93d0b8301, type: 3}
+      volume: 0.35
+      pitch: 1
+      randomRangePitch: 0.05
+  - id: wind
+    clipParams:
+      clips:
+      - {fileID: 8300000, guid: ffbd553a9c5307342a6ec90f5f7c401f, type: 3}
+      volume: 0.4
+      pitch: 1
+      randomRangePitch: 0

@@ -25,6 +25,8 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     #region Interface
     public Vector2 FrameInput => _frameInput.Move;
+    public bool IsGrounded => _grounded && !_isDashing;
+    public bool LastJumpWasDouble { get; private set; }
     public event Action<bool, float> GroundedChanged;
     public event Action Jumped;
     public event Action Dashed;
@@ -62,6 +64,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         _time += Time.deltaTime;
         GatherInput();
     }
@@ -170,24 +175,25 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
         if (_grounded || CanUseCoyote)
         {
-            ExecuteJump(_stats.JumpPower);
+            ExecuteJump(_stats.JumpPower, false);
         }
         else if (_remainingJumps > 0)
         {
-            ExecuteJump(_stats.DoubleJumpPower);
+            ExecuteJump(_stats.DoubleJumpPower, true);
             _remainingJumps--;
         }
 
         _jumpToConsume = false;
     }
 
-    private void ExecuteJump(float power)
+    private void ExecuteJump(float power, bool doubleJump)
     {
         _endedJumpEarly = false;
         _timeJumpWasPressed = 0;
         _bufferedJumpUsable = false;
         _coyoteUsable = false;
         _frameVelocity.y = power;
+        LastJumpWasDouble = doubleJump;
         Jumped?.Invoke();
     }
     #endregion

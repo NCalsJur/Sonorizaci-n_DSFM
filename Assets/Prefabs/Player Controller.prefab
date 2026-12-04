@@ -24747,6 +24747,7 @@ GameObject:
   - component: {fileID: 2969068313154050965}
   - component: {fileID: 2969068313154050967}
   - component: {fileID: 7349270342650443465}
+  - component: {fileID: 2398388233134637530}
   m_Layer: 11
   m_Name: Sprite
   m_TagString: Untagged
@@ -29885,3 +29886,21 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &2398388233134637530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2969068313154050964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed9026f82eb17e94eaab69cda28e38ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudio
+  surfaces: {fileID: 11400000, guid: dced7173976dcdd47920b415928bbb46, type: 2}
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 8193
+  jumpSoundId: player_jump
+  doubleJumpSoundId: player_double_jump
