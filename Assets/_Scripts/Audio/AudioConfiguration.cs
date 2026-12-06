@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public sealed class AudioConfiguration : MonoBehaviour
@@ -5,11 +6,15 @@ public sealed class AudioConfiguration : MonoBehaviour
     [SerializeField] private AudioCatalog catalog;
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource ambienceSource;
+    [SerializeField] private AudioSource ambienceTransitionSource;
     [SerializeField] private AudioSource[] effectsSources;
     [SerializeField] private string initialMusicId;
     [SerializeField] private string initialAmbienceId;
+    [SerializeField, Min(0f)] private float ambienceFadeSeconds = 1.2f;
 
     private int nextVoice;
+    private string currentAmbienceId;
+    private Coroutine ambienceFade;
 
     private void Start()
     {
@@ -19,7 +24,11 @@ public sealed class AudioConfiguration : MonoBehaviour
             PlayAmbience(initialAmbienceId);
     }
 
-    public void PlayClip(string audioId)
+    public void PlayClip(string audioId) => PlayEffect(audioId, null);
+
+    public void PlayClipAt(string audioId, Vector3 position) => PlayEffect(audioId, position);
+
+    private void PlayEffect(string audioId, Vector3? position)
     {
         if (!TryResolve(audioId, out var settings, out var clip) || effectsSources == null)
             return;
@@ -33,18 +42,72 @@ public sealed class AudioConfiguration : MonoBehaviour
                 continue;
 
             nextVoice = (index + 1) % effectsSources.Length;
-            Play(source, settings, clip, false);
+            source.spatialBlend = position.HasValue ? 1f : 0f;
+            if (position.HasValue)
+            {
+                source.transform.position = position.Value;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.minDistance = 1.25f;
+                source.maxDistance = 14f;
+            }
+            Play(source, settings, clip, false, 1f);
             return;
         }
     }
 
-    public void PlayMusic(string audioId) => PlayLoop(musicSource, audioId);
-    public void PlayAmbience(string audioId) => PlayLoop(ambienceSource, audioId);
+    public void PlayMusic(string audioId) => PlayOnSource(musicSource, audioId, true);
 
-    private void PlayLoop(AudioSource source, string audioId)
+    public bool PlayOnSource(AudioSource source, string audioId, bool loop, float gain = 1f)
     {
-        if (source != null && TryResolve(audioId, out var settings, out var clip))
-            Play(source, settings, clip, true);
+        if (source == null || !TryResolve(audioId, out var settings, out var clip))
+            return false;
+
+        Play(source, settings, clip, loop, gain);
+        return true;
+    }
+
+    public void PlayAmbience(string audioId)
+    {
+        if (ambienceSource == null || audioId == currentAmbienceId
+            || !TryResolve(audioId, out var settings, out var clip))
+            return;
+
+        currentAmbienceId = audioId;
+        if (ambienceFade != null)
+        {
+            StopCoroutine(ambienceFade);
+            ambienceFade = null;
+            if (ambienceTransitionSource.volume > ambienceSource.volume)
+                (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
+            ambienceTransitionSource.Stop();
+        }
+
+        if (!ambienceSource.isPlaying || ambienceTransitionSource == null || ambienceFadeSeconds <= 0f)
+        {
+            Play(ambienceSource, settings, clip, true, 1f);
+            return;
+        }
+
+        Play(ambienceTransitionSource, settings, clip, true, 0f);
+        ambienceFade = StartCoroutine(FadeAmbience(settings.volume));
+    }
+
+    private IEnumerator FadeAmbience(float targetVolume)
+    {
+        float startVolume = ambienceSource.volume;
+        float elapsed = 0f;
+        while (elapsed < ambienceFadeSeconds)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            float blend = Mathf.Clamp01(elapsed / ambienceFadeSeconds);
+            ambienceSource.volume = Mathf.Lerp(startVolume, 0f, blend);
+            ambienceTransitionSource.volume = Mathf.Lerp(0f, targetVolume, blend);
+        }
+
+        ambienceSource.Stop();
+        (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
+        ambienceFade = null;
     }
 
     private bool TryResolve(string audioId, out AudioClipParams settings, out AudioClip clip)
@@ -61,10 +124,10 @@ public sealed class AudioConfiguration : MonoBehaviour
         return false;
     }
 
-    private static void Play(AudioSource source, AudioClipParams settings, AudioClip clip, bool loop)
+    private static void Play(AudioSource source, AudioClipParams settings, AudioClip clip, bool loop, float gain)
     {
         source.clip = clip;
-        source.volume = settings.volume;
+        source.volume = Mathf.Clamp01(settings.volume * gain);
         source.pitch = settings.ChoosePitch();
         source.loop = loop;
         source.Play();

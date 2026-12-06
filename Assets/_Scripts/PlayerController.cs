@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using TMPro;
 
@@ -22,25 +23,47 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private FrameInput _frameInput;
     private Vector2 _frameVelocity;
     private bool _cachedQueryStartInColliders;
+    private ContactFilter2D _groundFilter;
+    private readonly RaycastHit2D[] _groundChecks = new RaycastHit2D[1];
+    private GameObject _visuals;
+    private bool _isRespawning;
 
     #region Interface
     public Vector2 FrameInput => _frameInput.Move;
     public bool IsGrounded => _grounded && !_isDashing;
+    public bool IsOnGround => _grounded;
     public bool LastJumpWasDouble { get; private set; }
     public event Action<bool, float> GroundedChanged;
     public event Action Jumped;
     public event Action Dashed;
-    public event Action Attacked; 
+    public event Action Attacked;
+    public event Action HitReceived;
+    public event Action Respawned;
     #endregion
 
     private float _time;
     private float _lastAttackTime;
+    private float _nextHitTime;
+
+    public void ReceiveHit()
+    {
+        if (_isRespawning || Time.time < _nextHitTime)
+            return;
+
+        _nextHitTime = Time.time + 0.45f;
+        HitReceived?.Invoke();
+    }
 
     private void Awake()
     {
         _rb = GetComponent<Rigidbody2D>();
         _col = GetComponent<CapsuleCollider2D>();
         _cachedQueryStartInColliders = Physics2D.queriesStartInColliders;
+        _groundFilter.SetLayerMask(~_stats.PlayerLayer);
+        _groundFilter.useTriggers = false;
+        var visuals = GetComponentInChildren<PlayerAnimator>(true);
+        if (visuals != null)
+            _visuals = visuals.gameObject;
     }
 
     private void Start() => updatePickableText();
@@ -51,6 +74,51 @@ public class PlayerController : MonoBehaviour, IPlayerController
     {
         pickableAmount += add;
         updatePickableText();
+    }
+
+    public void DieAndRespawn(Vector3 spawnPosition)
+    {
+        if (!_isRespawning)
+            StartCoroutine(RespawnAfterFall(spawnPosition));
+    }
+
+    private IEnumerator RespawnAfterFall(Vector3 spawnPosition)
+    {
+        _isRespawning = true;
+        HitReceived?.Invoke();
+        _rb.linearVelocity = Vector2.zero;
+        _rb.angularVelocity = 0f;
+        _rb.simulated = false;
+
+        bool showVisualsOnRespawn = _visuals != null && _visuals.activeSelf;
+        if (showVisualsOnRespawn)
+            _visuals.SetActive(false);
+
+        yield return new WaitForSeconds(0.25f);
+
+        _frameInput = default;
+        _frameVelocity = Vector2.zero;
+        _grounded = false;
+        _frameLeftGrounded = float.MinValue;
+        _jumpToConsume = false;
+        _bufferedJumpUsable = false;
+        _coyoteUsable = false;
+        _endedJumpEarly = false;
+        _timeJumpWasPressed = float.NegativeInfinity;
+        _remainingJumps = 0;
+        LastJumpWasDouble = false;
+        _isDashing = false;
+        _lastDashTime = _time - _stats.DashCooldown;
+        _nextHitTime = Time.time + 0.45f;
+
+        transform.position = spawnPosition;
+        _rb.position = spawnPosition;
+        _rb.simulated = true;
+        if (showVisualsOnRespawn)
+            _visuals.SetActive(true);
+
+        _isRespawning = false;
+        Respawned?.Invoke();
     }
 
     private void checkInteractuables()
@@ -64,7 +132,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     private void Update()
     {
-        if (Time.timeScale == 0f)
+        if (_isRespawning || Time.timeScale == 0f)
             return;
 
         _time += Time.deltaTime;
@@ -109,6 +177,9 @@ public class PlayerController : MonoBehaviour, IPlayerController
 
     private void FixedUpdate()
     {
+        if (_isRespawning)
+            return;
+
         CheckCollisions();
 
         HandleDash();
@@ -130,8 +201,12 @@ public class PlayerController : MonoBehaviour, IPlayerController
     {
         Physics2D.queriesStartInColliders = false;
 
-        bool groundHit = Physics2D.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0, Vector2.down, _stats.GrounderDistance, ~_stats.PlayerLayer);
-        bool ceilingHit = Physics2D.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0, Vector2.up, _stats.GrounderDistance, ~_stats.PlayerLayer);
+        bool groundHit = Physics2D.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0,
+            Vector2.down, _groundFilter, _groundChecks, _stats.GrounderDistance) > 0;
+        bool ceilingHit = Physics2D.CapsuleCast(_col.bounds.center, _col.size, _col.direction, 0,
+            Vector2.up, _groundFilter, _groundChecks, _stats.GrounderDistance) > 0;
+        Physics2D.queriesStartInColliders = _cachedQueryStartInColliders;
+
 
         if (ceilingHit) _frameVelocity.y = Mathf.Min(0, _frameVelocity.y);
 
@@ -150,8 +225,6 @@ public class PlayerController : MonoBehaviour, IPlayerController
             _frameLeftGrounded = _time;
             GroundedChanged?.Invoke(false, 0);
         }
-
-        Physics2D.queriesStartInColliders = _cachedQueryStartInColliders;
     }
     #endregion
 
@@ -160,7 +233,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private bool _bufferedJumpUsable;
     private bool _endedJumpEarly;
     private bool _coyoteUsable;
-    private float _timeJumpWasPressed;
+    private float _timeJumpWasPressed = float.NegativeInfinity;
     private int _remainingJumps;
 
     private bool HasBufferedJump => _bufferedJumpUsable && _time < _timeJumpWasPressed + _stats.JumpBuffer;
@@ -189,7 +262,7 @@ public class PlayerController : MonoBehaviour, IPlayerController
     private void ExecuteJump(float power, bool doubleJump)
     {
         _endedJumpEarly = false;
-        _timeJumpWasPressed = 0;
+        _timeJumpWasPressed = float.NegativeInfinity;
         _bufferedJumpUsable = false;
         _coyoteUsable = false;
         _frameVelocity.y = power;

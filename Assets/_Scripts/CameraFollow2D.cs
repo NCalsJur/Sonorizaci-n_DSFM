@@ -11,6 +11,26 @@ public class CameraFollow2D : MonoBehaviour
 
     private Vector3 _velocity = Vector3.zero; 
 
+    private PlayerController playerTarget;
+
+    private void OnEnable()
+    {
+        if (target != null && target.TryGetComponent(out playerTarget))
+            playerTarget.Respawned += SnapToTarget;
+    }
+
+    private void OnDisable()
+    {
+        if (playerTarget != null)
+            playerTarget.Respawned -= SnapToTarget;
+    }
+
+    private void SnapToTarget()
+    {
+        _velocity = Vector3.zero;
+        transform.position = target.position + offset;
+    }
+
     void LateUpdate()
     {
         if (target == null)
