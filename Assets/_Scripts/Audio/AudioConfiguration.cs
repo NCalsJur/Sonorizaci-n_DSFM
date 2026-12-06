@@ -77,36 +77,73 @@ public sealed class AudioConfiguration : MonoBehaviour
         {
             StopCoroutine(ambienceFade);
             ambienceFade = null;
-            if (ambienceTransitionSource.volume > ambienceSource.volume)
-                (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
-            ambienceTransitionSource.Stop();
+            if (ambienceTransitionSource != null)
+            {
+                if (ambienceTransitionSource.volume > ambienceSource.volume)
+                    (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
+                ambienceTransitionSource.Stop();
+            }
         }
 
-        if (!ambienceSource.isPlaying || ambienceTransitionSource == null || ambienceFadeSeconds <= 0f)
+        if (ambienceTransitionSource == null || ambienceFadeSeconds <= 0f)
         {
             Play(ambienceSource, settings, clip, true, 1f);
             return;
         }
 
+        if (!ambienceSource.isPlaying)
+        {
+            Play(ambienceSource, settings, clip, true, 0f);
+            ambienceFade = StartCoroutine(FadeAmbience(settings.volume, 0f, false));
+            return;
+        }
+
         Play(ambienceTransitionSource, settings, clip, true, 0f);
-        ambienceFade = StartCoroutine(FadeAmbience(settings.volume));
+        ambienceFade = StartCoroutine(FadeAmbience(0f, settings.volume, true));
     }
 
-    private IEnumerator FadeAmbience(float targetVolume)
+    public void FadeOutAmbience()
+    {
+        if (currentAmbienceId == null)
+            return;
+
+        currentAmbienceId = null;
+        if (ambienceFade != null)
+            StopCoroutine(ambienceFade);
+
+        if (ambienceFadeSeconds <= 0f)
+        {
+            ambienceSource.Stop();
+            if (ambienceTransitionSource != null)
+                ambienceTransitionSource.Stop();
+            ambienceFade = null;
+            return;
+        }
+
+        ambienceFade = StartCoroutine(FadeAmbience(0f, 0f, false));
+    }
+
+    private IEnumerator FadeAmbience(float mainTarget, float transitionTarget, bool swapSources)
     {
         float startVolume = ambienceSource.volume;
+        float transitionVolume = ambienceTransitionSource != null ? ambienceTransitionSource.volume : 0f;
         float elapsed = 0f;
         while (elapsed < ambienceFadeSeconds)
         {
             yield return null;
             elapsed += Time.deltaTime;
             float blend = Mathf.Clamp01(elapsed / ambienceFadeSeconds);
-            ambienceSource.volume = Mathf.Lerp(startVolume, 0f, blend);
-            ambienceTransitionSource.volume = Mathf.Lerp(0f, targetVolume, blend);
+            ambienceSource.volume = Mathf.Lerp(startVolume, mainTarget, blend);
+            if (ambienceTransitionSource != null)
+                ambienceTransitionSource.volume = Mathf.Lerp(transitionVolume, transitionTarget, blend);
         }
 
-        ambienceSource.Stop();
-        (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
+        if (mainTarget == 0f)
+            ambienceSource.Stop();
+        if (transitionTarget == 0f && ambienceTransitionSource != null)
+            ambienceTransitionSource.Stop();
+        if (swapSources)
+            (ambienceSource, ambienceTransitionSource) = (ambienceTransitionSource, ambienceSource);
         ambienceFade = null;
     }
 

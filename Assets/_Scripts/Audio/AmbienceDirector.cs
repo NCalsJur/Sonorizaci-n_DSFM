@@ -5,6 +5,7 @@ public sealed class AmbienceDirector : MonoBehaviour
 {
     [SerializeField] private PlayerController player;
     [SerializeField] private AmbienceZone[] zonesByPriority;
+    [SerializeField] private AmbienceZone spatialCaveZone;
     [SerializeField] private string defaultSoundId = "ambience_start";
 
     private AudioConfiguration audioPlayer;
@@ -18,11 +19,13 @@ public sealed class AmbienceDirector : MonoBehaviour
             return;
 
         string id = defaultSoundId;
+        AmbienceZone activeZone = null;
         foreach (var zone in zonesByPriority)
         {
             if (zone != null && zone.isActiveAndEnabled && zone.Contains(player.transform.position))
             {
                 id = zone.SoundId;
+                activeZone = zone;
                 break;
             }
         }
@@ -30,7 +33,10 @@ public sealed class AmbienceDirector : MonoBehaviour
         if (id == currentId)
             return;
 
-        audioPlayer.PlayAmbience(id);
+        if (activeZone != null && activeZone == spatialCaveZone)
+            audioPlayer.FadeOutAmbience();
+        else
+            audioPlayer.PlayAmbience(id);
         currentId = id;
     }
 }

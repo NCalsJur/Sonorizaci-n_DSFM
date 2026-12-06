@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using VolumetricAudio;
 
 [RequireComponent(typeof(AudioSource))]
 public sealed class AmbientEmitter : MonoBehaviour
@@ -10,9 +11,14 @@ public sealed class AmbientEmitter : MonoBehaviour
     [SerializeField] private Vector2 pauseBetweenSounds = new Vector2(3f, 7f);
 
     private AudioSource source;
+    private VA_AudioSource volumetric;
     private Coroutine playback;
 
-    private void Awake() => source = GetComponent<AudioSource>();
+    private void Awake()
+    {
+        source = GetComponent<AudioSource>();
+        volumetric = GetComponent<VA_AudioSource>();
+    }
 
     private void OnEnable() => playback = StartCoroutine(Play());
 
@@ -31,7 +37,7 @@ public sealed class AmbientEmitter : MonoBehaviour
 
         if (loop)
         {
-            audioPlayer.PlayOnSource(source, soundId, true, gain);
+            PlaySound(audioPlayer, true);
             yield break;
         }
 
@@ -40,7 +46,13 @@ public sealed class AmbientEmitter : MonoBehaviour
             float wait = Random.Range(pauseBetweenSounds.x, pauseBetweenSounds.y);
             yield return new WaitForSeconds(Mathf.Max(0.1f, wait));
             if (!source.isPlaying)
-                audioPlayer.PlayOnSource(source, soundId, false, gain);
+                PlaySound(audioPlayer, false);
         }
+    }
+
+    private void PlaySound(AudioConfiguration audioPlayer, bool repeat)
+    {
+        if (audioPlayer.PlayOnSource(source, soundId, repeat, gain) && volumetric != null && volumetric.Volume)
+            volumetric.BaseVolume = source.volume;
     }
 }
